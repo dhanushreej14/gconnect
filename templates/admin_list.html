@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="row"><h1>Manage opportunities</h1><a class="btn" href="{{ url_for('admin_form') }}">+ Add new</a></div>
+<div class="tablewrap"><table><thead><tr><th>Title</th><th>Type</th><th>Deadline</th><th></th></tr></thead><tbody>
+{% for o in opps %}<tr><td>{{ o.title }}</td><td>{{ o.type }}</td><td>{{ o.deadline or '—' }}</td>
+<td class="actions"><a class="btn small ghost" href="{{ url_for('admin_form', oid=o.id) }}">Edit</a>
+<form method="post" action="{{ url_for('admin_delete', oid=o.id) }}" data-confirm="Delete this opportunity and its saved entries?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn small danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="muted">No opportunities yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

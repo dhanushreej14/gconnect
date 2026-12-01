@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Profile{% endblock %}
+{% block content %}
+<section class="panel narrow"><h1>Your profile</h1>
+<p class="note">Used only to check eligibility and recommend opportunities.</p>
+<form method="post" class="form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>State / UT<select name="state" required><option value="">Select…</option>{% for s in STATES %}<option {{ 'selected' if p.state==s }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Education level<select name="education_level" required><option value="">Select…</option>{% for l in LEVELS %}<option {{ 'selected' if p.education_level==l }}>{{ l }}</option>{% endfor %}</select></label>
+  <label>Course / stream<input name="course" required maxlength="120" placeholder="e.g. B.Sc Physics, B.Tech Computer Science" value="{{ p.course or '' }}"></label>
+  <label>Institution<input name="institution" required maxlength="160" value="{{ p.institution or '' }}"></label>
+  <label>Annual family income (₹)<input type="number" name="family_income" required min="0" step="1000" value="{{ '%d' % p.get('family_income') if p.get('family_income') is not none else '' }}"></label>
+  <label>Interests (optional)<textarea name="interests" rows="3" maxlength="1000" placeholder="e.g. civil services, research, engineering, teaching">{{ p.interests or '' }}</textarea></label>
+  <button class="btn">Save profile</button>
+</form></section>
+{% endblock %}

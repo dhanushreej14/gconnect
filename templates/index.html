@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import card %}
+{% block content %}
+<section class="hero"><h1>Find government exams, scholarships and schemes</h1>
+<p>Browse opportunities with deadlines and official links. {% if not g.user %}<a href="{{ url_for('register') }}">Create a profile</a> to check eligibility.{% elif not has_profile %}<a href="{{ url_for('profile') }}">Complete your profile</a> to see eligibility.{% endif %}</p></section>
+<form class="filters" method="get">
+  <input type="search" name="q" id="search" placeholder="Search title, organisation or keyword" value="{{ request.args.get('q','') }}" aria-label="Search">
+  <select name="type" aria-label="Type"><option value="">All types</option>{% for t in TYPES %}<option {{ 'selected' if request.args.get('type')==t }}>{{ t }}</option>{% endfor %}</select>
+  <label class="check"><input type="checkbox" name="hide_closed" value="1" {{ 'checked' if request.args.get('hide_closed') }}> Hide closed</label>
+  <button class="btn">Search</button>
+</form>
+<div class="grid" id="results">{% for o in opps %}{{ card(o, elig.get(o.id)) }}{% else %}<p class="muted">No opportunities match your search.</p>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ o.title }}{% endblock %}
+{% block content %}
+<article class="panel">
+  <div class="meta"><span class="tag t-{{ o.type|lower }}">{{ o.type }}</span><span class="muted">{{ o.organization }}</span></div>
+  <h1>{{ o.title }}</h1>
+  <p><strong>Deadline:</strong> {% if o.deadline %}{{ o.deadline.strftime('%d %B %Y') }}{% if o.days_left < 0 %} <span class="closed">(closed)</span>{% else %} ({{ o.days_left }} days left){% endif %}{% else %}Not listed — see the official notice{% endif %}</p>
+  <p class="desc">{{ o.description }}</p>
+  <p><a class="btn" href="{{ o.official_url }}" target="_blank" rel="noopener noreferrer">Open official source ↗</a></p>
+
+  <h2>Eligibility check</h2>
+  <p class="note">This compares the requirements listed here with your saved profile. It is not an official decision — the issuing authority's notice is final.</p>
+  {% if not g.user %}<p><a href="{{ url_for('login') }}">Log in</a> and save a profile to run the check.</p>
+  {% elif not has_profile %}<p><a href="{{ url_for('profile') }}">Complete your profile</a> to run the check.</p>
+  {% else %}<p><span class="badge e-{{ e.status }}">{{ e.label }}</span></p>{% endif %}
+  {% if e.checks %}
+  <div class="tablewrap"><table><thead><tr><th>Requirement</th><th>Listed</th><th>Your profile</th><th>Result</th></tr></thead><tbody>
+  {% for c in e.checks %}<tr><td>{{ c.label }}</td><td>{{ c.required }}</td><td>{{ c.yours }}</td>
+    <td>{% if c.result is none %}<span class="muted">Unknown</span>{% elif c.result %}<span class="ok">Met</span>{% else %}<span class="bad">Not met</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="muted">No structured requirements are listed. Read the official notice for details.</p>{% endif %}
+
+  {% if g.user %}
+  <form method="post" action="{{ url_for('track', oid=o.id) }}" class="actions"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% if tracked != 'saved' %}<button class="btn ghost" name="status" value="saved">Save for later</button>{% endif %}
+    {% if tracked != 'applied' %}<button class="btn ghost" name="status" value="applied">Mark as applied</button>{% endif %}
+    {% if tracked %}<button class="btn ghost" name="status" value="remove">Remove from my list</button><span class="muted">Status: {{ tracked }} (your own tracking)</span>{% endif %}
+  </form>{% endif %}
+</article>
+{% endblock %}

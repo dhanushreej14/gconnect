@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_macros.html" import card %}{% block title %}For you{% endblock %}
+{% block content %}
+<h1>Recommended for you</h1>
+<div class="explain">
+  <div><span class="rel">≈ Text relevance</span> uses scikit-learn TF-IDF and cosine similarity to compare the words in your profile with each description. It only finds similar wording.</div>
+  <div><span class="badge e-eligible">✔ Eligibility</span> is a separate rule-based check of the listed requirements (state, level, course, income). A high relevance score does not mean you qualify.</div>
+</div>
+<div class="grid">{% for o in opps %}{{ card(o, elig.get(o.id), scores[o.id]) }}{% else %}<p class="muted">No similar opportunities yet. Try adding interests to your profile.</p>{% endfor %}</div>
+{% endblock %}
