@@ -19,7 +19,9 @@ app.config.update(SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
 # ---------- database helpers ----------
 def db():
     if "db" not in g:
-        g.db = pymysql.connect(host=os.environ.get("DB_HOST", "localhost"), user=os.environ.get("DB_USER", "gconnect"),
+        g.db = pymysql.connect(host=os.environ.get("DB_HOST", "localhost"),
+                               port=int(os.environ.get("DB_PORT", "3306")),
+                               user=os.environ.get("DB_USER", "gconnect"),
                                password=os.environ.get("DB_PASSWORD", ""), database=os.environ.get("DB_NAME", "gconnect"),
                                cursorclass=pymysql.cursors.DictCursor, autocommit=True, charset="utf8mb4")
     return g.db
