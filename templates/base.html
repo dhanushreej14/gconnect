@@ -1,29 +1,73 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}G Connect{% endblock %} · G Connect</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head><body>
-<header class="nav">
-  <a class="brand" href="{{ url_for('index') }}">G<span>Connect</span></a>
-  <button class="burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="menu">☰</button>
-  <nav id="menu">
-    <a href="{{ url_for('index') }}">Explore</a>
-    {% if g.user %}
-      <a href="{{ url_for('recommendations') }}">For you</a>
-      <a href="{{ url_for('my_applications') }}">My list</a>
-      <a href="{{ url_for('profile') }}">Profile</a>
-      {% if g.user.is_admin %}<a href="{{ url_for('admin_list') }}">Admin</a>{% endif %}
-      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="linkbtn">Log out</button></form>
-    {% else %}
-      <a href="{{ url_for('login') }}">Log in</a><a class="btn small" href="{{ url_for('register') }}">Sign up</a>
-    {% endif %}
-  </nav>
-</header>
-<main class="wrap">
-  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}
-  {% block content %}{% endblock %}
-</main>
-<footer class="foot">G Connect lists information to help you find opportunities. Always confirm details on the official website before applying.</footer>
-<script src="{{ url_for('static', filename='app.js') }}"></script>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}G Connect{% endblock %} · G Connect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>G<span class="brand-accent">Connect</span></span>
+      </a>
+      <button type="button" class="burger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="menu">Menu ☰</button>
+      <nav id="menu" aria-label="Primary">
+        <a href="{{ url_for('index') }}" {% if request.endpoint in ('index', 'detail') %}aria-current="page"{% endif %}>Explore</a>
+        {% if g.user %}
+          <a href="{{ url_for('recommendations') }}" {% if request.endpoint == 'recommendations' %}aria-current="page"{% endif %}>For you</a>
+          <a href="{{ url_for('my_applications') }}" {% if request.endpoint == 'my_applications' %}aria-current="page"{% endif %}>My list</a>
+          <a href="{{ url_for('profile') }}" {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>Profile</a>
+          {% if g.user.is_admin %}
+            <a href="{{ url_for('admin_list') }}" {% if request.endpoint in ('admin_list', 'admin_form') %}aria-current="page"{% endif %}>Admin</a>
+          {% endif %}
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button type="submit" class="linkbtn">Log out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
+          <a class="btn small" href="{{ url_for('register') }}" {% if request.endpoint == 'register' %}aria-current="page"{% endif %}>Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="main-content" tabindex="-1">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for cat, msg in messages %}
+            <div class="flash {{ cat }}" role="status">
+              <span>{{ msg }}</span>
+              <button type="button" class="flash-close" aria-label="Dismiss notification">×</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <span>G Connect lists information to help you find opportunities. Always confirm details on the official website before applying.</span>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="{{ url_for('index') }}">Explore</a>
+        {% if g.user %}
+          <a href="{{ url_for('recommendations') }}">For you</a>
+          <a href="{{ url_for('my_applications') }}">My list</a>
+          <a href="{{ url_for('profile') }}">Profile</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Log in</a>
+          <a href="{{ url_for('register') }}">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </footer>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,30 +1,110 @@
 {% extends "base.html" %}
 {% block title %}{{ o.title }}{% endblock %}
 {% block content %}
+<a class="breadcrumb" href="{{ url_for('index') }}">← Back to all opportunities</a>
+
 <article class="panel">
-  <div class="meta"><span class="tag t-{{ o.type|lower }}">{{ o.type }}</span><span class="muted">{{ o.organization }}</span></div>
-  <h1>{{ o.title }}</h1>
-  <p><strong>Deadline:</strong> {% if o.deadline %}{{ o.deadline.strftime('%d %B %Y') }}{% if o.days_left < 0 %} <span class="closed">(closed)</span>{% else %} ({{ o.days_left }} days left){% endif %}{% else %}Not listed — see the official notice{% endif %}</p>
+  <div class="detail-header">
+    <div class="detail-meta-row">
+      <span class="tag t-{{ o.type|lower }}">{{ o.type }}</span>
+      <span class="muted">{{ o.organization }}</span>
+    </div>
+    <h1>{{ o.title }}</h1>
+  </div>
+
+  <div class="detail-facts">
+    <div class="fact-box">
+      <div class="fact-label">Application deadline</div>
+      <div class="fact-value">
+        {% if o.deadline %}
+          {{ o.deadline.strftime('%d %B %Y') }}
+          {% if o.days_left < 0 %}
+            <span class="closed">(closed)</span>
+          {% elif o.days_left <= 7 %}
+            <span class="deadline-soon">({{ o.days_left }} {{ 'day' if o.days_left == 1 else 'days' }} left)</span>
+          {% else %}
+            <span class="muted">({{ o.days_left }} days left)</span>
+          {% endif %}
+        {% else %}
+          <span class="muted">Not listed — see the official notice</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="fact-box">
+      <div class="fact-label">Issuing organisation</div>
+      <div class="fact-value">{{ o.organization }}</div>
+    </div>
+  </div>
+
   <p class="desc">{{ o.description }}</p>
-  <p><a class="btn" href="{{ o.official_url }}" target="_blank" rel="noopener noreferrer">Open official source ↗</a></p>
+
+  <div class="actions">
+    <a class="btn" href="{{ o.official_url }}" target="_blank" rel="noopener noreferrer">Open official source ↗</a>
+    {% if g.user and tracked %}
+      <span class="status-pill status-{{ tracked }}">My list: {{ tracked }}</span>
+    {% endif %}
+  </div>
+
+  {% if g.user %}
+    <form method="post" action="{{ url_for('track', oid=o.id) }}" class="actions">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% if tracked != 'saved' %}
+        <button type="submit" class="btn ghost" name="status" value="saved">Save for later</button>
+      {% endif %}
+      {% if tracked != 'applied' %}
+        <button type="submit" class="btn ghost" name="status" value="applied">Mark as applied</button>
+      {% endif %}
+      {% if tracked %}
+        <button type="submit" class="btn danger small" name="status" value="remove">Remove from my list</button>
+        <span class="note">Personal tracking only — applications are submitted on official portals.</span>
+      {% endif %}
+    </form>
+  {% endif %}
 
   <h2>Eligibility check</h2>
   <p class="note">This compares the requirements listed here with your saved profile. It is not an official decision — the issuing authority's notice is final.</p>
-  {% if not g.user %}<p><a href="{{ url_for('login') }}">Log in</a> and save a profile to run the check.</p>
-  {% elif not has_profile %}<p><a href="{{ url_for('profile') }}">Complete your profile</a> to run the check.</p>
-  {% else %}<p><span class="badge e-{{ e.status }}">{{ e.label }}</span></p>{% endif %}
-  {% if e.checks %}
-  <div class="tablewrap"><table><thead><tr><th>Requirement</th><th>Listed</th><th>Your profile</th><th>Result</th></tr></thead><tbody>
-  {% for c in e.checks %}<tr><td>{{ c.label }}</td><td>{{ c.required }}</td><td>{{ c.yours }}</td>
-    <td>{% if c.result is none %}<span class="muted">Unknown</span>{% elif c.result %}<span class="ok">Met</span>{% else %}<span class="bad">Not met</span>{% endif %}</td></tr>{% endfor %}
-  </tbody></table></div>
-  {% else %}<p class="muted">No structured requirements are listed. Read the official notice for details.</p>{% endif %}
 
-  {% if g.user %}
-  <form method="post" action="{{ url_for('track', oid=o.id) }}" class="actions"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-    {% if tracked != 'saved' %}<button class="btn ghost" name="status" value="saved">Save for later</button>{% endif %}
-    {% if tracked != 'applied' %}<button class="btn ghost" name="status" value="applied">Mark as applied</button>{% endif %}
-    {% if tracked %}<button class="btn ghost" name="status" value="remove">Remove from my list</button><span class="muted">Status: {{ tracked }} (your own tracking)</span>{% endif %}
-  </form>{% endif %}
+  {% if not g.user %}
+    <p><a href="{{ url_for('login') }}">Log in</a> and save a profile to run the check.</p>
+  {% elif not has_profile %}
+    <p><a href="{{ url_for('profile') }}">Complete your profile</a> to run the check.</p>
+  {% else %}
+    <p><span class="badge e-{{ e.status }}">✔ {{ e.label }}</span></p>
+  {% endif %}
+
+  {% if e.checks %}
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Requirement</th>
+            <th>Listed</th>
+            <th>Your profile</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in e.checks %}
+            <tr>
+              <td><strong>{{ c.label }}</strong></td>
+              <td>{{ c.required }}</td>
+              <td>{{ c.yours }}</td>
+              <td>
+                {% if c.result is none %}
+                  <span class="pill-result muted">Unknown</span>
+                {% elif c.result %}
+                  <span class="pill-result ok">Met</span>
+                {% else %}
+                  <span class="pill-result bad">Not met</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No structured requirements are listed. Read the official notice for details.</p>
+  {% endif %}
 </article>
 {% endblock %}

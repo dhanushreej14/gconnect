@@ -1,19 +1,75 @@
-{% extends "base.html" %}{% block title %}{{ 'Edit' if o.id else 'Add' }} opportunity{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if o.id else 'Add' }} opportunity{% endblock %}
 {% block content %}
-<section class="panel"><h1>{{ 'Edit' if o.id else 'Add' }} opportunity</h1>
-<form method="post" class="form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-  <label>Title<input name="title" required maxlength="200" value="{{ request.form.title or o.title or '' }}"></label>
-  <div class="two"><label>Type<select name="type">{% for t in TYPES %}<option {{ 'selected' if (request.form.type or o.type)==t }}>{{ t }}</option>{% endfor %}</select></label>
-  <label>Deadline (optional)<input type="date" name="deadline" value="{{ request.form.deadline or o.deadline or '' }}"></label></div>
-  <label>Organisation<input name="organization" required maxlength="160" value="{{ request.form.organization or o.organization or '' }}"></label>
-  <label>Description<textarea name="description" rows="5" required>{{ request.form.description or o.description or '' }}</textarea></label>
-  <label>Official source URL<input type="url" name="official_url" required placeholder="https://" value="{{ request.form.official_url or o.official_url or '' }}"></label>
-  <fieldset><legend>Eligibility criteria <small>(leave a group empty for no restriction)</small></legend>
-    <label>States / UTs <small>(Ctrl/Cmd-click for several)</small><select name="states" multiple size="6">{% for s in STATES %}<option {{ 'selected' if s in c.states }}>{{ s }}</option>{% endfor %}</select></label>
-    <div class="checks">{% for l in LEVELS %}<label class="check"><input type="checkbox" name="levels" value="{{ l }}" {{ 'checked' if l in c.levels }}> {{ l }}</label>{% endfor %}</div>
-    <label>Courses <small>(comma-separated keywords, any match counts)</small><input name="courses" value="{{ c.courses }}" placeholder="B.Sc, Physics, Engineering"></label>
-    <label>Maximum annual family income (₹)<input type="number" name="max_income" min="0" value="{{ '%d' % c.income|float if c.income else '' }}"></label>
-  </fieldset>
-  <div class="actions"><button class="btn">Save</button><a class="btn ghost" href="{{ url_for('admin_list') }}">Cancel</a></div>
-</form></section>
+<a class="breadcrumb" href="{{ url_for('admin_list') }}">← Back to manage opportunities</a>
+
+<section class="panel medium" style="max-width:820px">
+  <h1>{{ 'Edit' if o.id else 'Add' }} opportunity</h1>
+  <p class="note" style="margin-bottom:1.15rem">Provide accurate details and a direct link to the official notification.</p>
+
+  <form method="post" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <div class="form-section">
+      <p class="form-section-title">Opportunity details</p>
+      <label>Title
+        <input name="title" required maxlength="200" value="{{ request.form.title or o.title or '' }}">
+      </label>
+      <div class="two">
+        <label>Type
+          <select name="type">
+            {% for t in TYPES %}
+              <option value="{{ t }}" {{ 'selected' if (request.form.type or o.type)==t }}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Deadline <small>(optional)</small>
+          <input type="date" name="deadline" value="{{ request.form.deadline or o.deadline or '' }}">
+        </label>
+      </div>
+      <label>Organisation
+        <input name="organization" required maxlength="160" value="{{ request.form.organization or o.organization or '' }}">
+      </label>
+      <label>Description
+        <textarea name="description" rows="5" required>{{ request.form.description or o.description or '' }}</textarea>
+      </label>
+      <label>Official source URL
+        <input type="url" name="official_url" required placeholder="https://" value="{{ request.form.official_url or o.official_url or '' }}">
+      </label>
+    </div>
+
+    <fieldset>
+      <legend>Eligibility criteria <small>(leave a group empty for no restriction)</small></legend>
+      <label>States / UTs <small>(Ctrl/Cmd-click to select multiple)</small>
+        <select name="states" multiple size="6">
+          {% for s in STATES %}
+            <option value="{{ s }}" {{ 'selected' if s in c.states }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div>
+        <span style="display:block;font-weight:600;font-size:.94rem;margin-bottom:.45rem">Education levels</span>
+        <div class="checks">
+          {% for l in LEVELS %}
+            <label class="check">
+              <input type="checkbox" name="levels" value="{{ l }}" {{ 'checked' if l in c.levels }}>
+              <span>{{ l }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+      <label>Courses <small>(comma-separated keywords, any match counts)</small>
+        <input name="courses" value="{{ c.courses }}" placeholder="B.Sc, Physics, Engineering">
+      </label>
+      <label>Maximum annual family income (₹)
+        <input type="number" name="max_income" min="0" value="{{ '%d' % c.income|float if c.income else '' }}">
+      </label>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" class="btn">Save opportunity</button>
+      <a class="btn ghost" href="{{ url_for('admin_list') }}">Cancel</a>
+    </div>
+  </form>
+</section>
 {% endblock %}

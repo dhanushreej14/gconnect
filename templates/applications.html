@@ -1,5 +1,35 @@
-{% extends "base.html" %}{% from "_macros.html" import card %}{% block title %}My list{% endblock %}
+{% extends "base.html" %}
+{% from "_macros.html" import card %}
+{% block title %}My list{% endblock %}
 {% block content %}
-<h1>My list</h1><p class="note">Your own tracking of what you saved or applied for. Applications are submitted on official portals, not here.</p>
-<div class="grid">{% for o in rows %}<div>{{ card(o) }}<p class="status">Status: <strong>{{ o.status }}</strong></p></div>{% else %}<p class="muted">Nothing saved yet. <a href="{{ url_for('index') }}">Explore opportunities</a>.</p>{% endfor %}</div>
+<div class="page-head">
+  <h1>My list</h1>
+  <p>Your personal tracking of opportunities you saved or applied for. Applications are submitted on official portals, not here.</p>
+</div>
+
+{% if rows %}
+  <div class="list-summary">
+    <div class="stat-pill">Total tracked: <strong>{{ rows|length }}</strong></div>
+    <div class="stat-pill">Saved: <strong>{{ rows|selectattr('status', 'equalto', 'saved')|list|length }}</strong></div>
+    <div class="stat-pill">Applied: <strong>{{ rows|selectattr('status', 'equalto', 'applied')|list|length }}</strong></div>
+  </div>
+{% endif %}
+
+<div class="grid">
+  {% for o in rows %}
+    <div class="tracked-item">
+      {{ card(o) }}
+      <div class="status-bar">
+        <span class="status-pill status-{{ o.status }}">{{ o.status }}</span>
+        <a class="link" href="{{ url_for('detail', oid=o.id) }}">Update status</a>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p><strong>Nothing saved yet.</strong></p>
+      <p class="note">Save opportunities or mark them as applied from their detail pages to keep track here.</p>
+      <p style="margin-top:.85rem"><a class="btn small" href="{{ url_for('index') }}">Explore opportunities</a></p>
+    </div>
+  {% endfor %}
+</div>
 {% endblock %}

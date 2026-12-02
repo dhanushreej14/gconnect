@@ -2,17 +2,32 @@
 <article class="card" data-search="{{ (o.title ~ ' ' ~ o.organization ~ ' ' ~ o.description)|lower }}">
   <div class="meta">
     <span class="tag t-{{ o.type|lower }}">{{ o.type }}</span>
-    {% if o.days_left is none %}<span class="muted">Deadline: see official notice</span>
-    {% elif o.days_left < 0 %}<span class="closed">Closed {{ o.deadline.strftime('%d %b %Y') }}</span>
-    {% else %}<span>Due {{ o.deadline.strftime('%d %b %Y') }} · {{ o.days_left }} days left</span>{% endif %}
+    {% if o.days_left is none %}
+      <span class="muted">Deadline: see official notice</span>
+    {% elif o.days_left < 0 %}
+      <span class="closed">Closed {{ o.deadline.strftime('%d %b %Y') }}</span>
+    {% elif o.days_left <= 7 %}
+      <span class="deadline-soon">Due {{ o.deadline.strftime('%d %b %Y') }} · {{ o.days_left }} {{ 'day' if o.days_left == 1 else 'days' }} left</span>
+    {% else %}
+      <span class="deadline-due">Due {{ o.deadline.strftime('%d %b %Y') }} · {{ o.days_left }} days left</span>
+    {% endif %}
   </div>
   <h3><a href="{{ url_for('detail', oid=o.id) }}">{{ o.title }}</a></h3>
   <p class="org">{{ o.organization }}</p>
-  <p>{{ o.description|truncate(150) }}</p>
-  <div class="signals">
-    {% if elig %}<span class="badge e-{{ elig.status }}" title="Rule-based check of the listed requirements against your profile">✔ Eligibility: {{ elig.label }}</span>{% endif %}
-    {% if rel is not none %}<span class="rel" title="Wording similarity between your profile and this description. Not an eligibility decision.">≈ Text relevance {{ rel }}%</span>{% endif %}
+  <p class="card-desc">{{ o.description|truncate(150) }}</p>
+  {% if elig or rel is not none %}
+    <div class="signals">
+      {% if elig %}
+        <span class="badge e-{{ elig.status }}" title="Rule-based check of the listed requirements against your profile">✔ Eligibility: {{ elig.label }}</span>
+      {% endif %}
+      {% if rel is not none %}
+        <span class="rel" title="Wording similarity between your profile and this description. Not an eligibility decision.">≈ Text relevance {{ rel }}%</span>
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="card-foot">
+    <a class="link link-muted" href="{{ url_for('detail', oid=o.id) }}">View details →</a>
+    <a class="link" href="{{ o.official_url }}" target="_blank" rel="noopener noreferrer">Official source ↗</a>
   </div>
-  <a class="link" href="{{ o.official_url }}" target="_blank" rel="noopener noreferrer">Official source ↗</a>
 </article>
 {% endmacro %}

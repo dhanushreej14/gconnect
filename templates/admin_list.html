@@ -1,9 +1,51 @@
-{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
 {% block content %}
-<div class="row"><h1>Manage opportunities</h1><a class="btn" href="{{ url_for('admin_form') }}">+ Add new</a></div>
-<div class="tablewrap"><table><thead><tr><th>Title</th><th>Type</th><th>Deadline</th><th></th></tr></thead><tbody>
-{% for o in opps %}<tr><td>{{ o.title }}</td><td>{{ o.type }}</td><td>{{ o.deadline or '—' }}</td>
-<td class="actions"><a class="btn small ghost" href="{{ url_for('admin_form', oid=o.id) }}">Edit</a>
-<form method="post" action="{{ url_for('admin_delete', oid=o.id) }}" data-confirm="Delete this opportunity and its saved entries?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn small danger">Delete</button></form></td></tr>
-{% else %}<tr><td colspan="4" class="muted">No opportunities yet.</td></tr>{% endfor %}</tbody></table></div>
+<div class="row">
+  <div class="page-head" style="margin-bottom:0">
+    <h1>Manage opportunities</h1>
+    <p>{{ opps|length }} {{ 'opportunity' if opps|length == 1 else 'opportunities' }} in the catalogue</p>
+  </div>
+  <a class="btn" href="{{ url_for('admin_form') }}">+ Add new</a>
+</div>
+
+<div class="tablewrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Type</th>
+        <th>Deadline</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in opps %}
+        <tr>
+          <td>
+            <a href="{{ url_for('detail', oid=o.id) }}" style="font-weight:650;text-decoration:none;color:var(--ink)">{{ o.title }}</a>
+            {% if o.organization %}
+              <div class="note" style="font-size:.84rem">{{ o.organization }}</div>
+            {% endif %}
+          </td>
+          <td><span class="tag t-{{ o.type|lower }}">{{ o.type }}</span></td>
+          <td>{{ o.deadline or '—' }}</td>
+          <td>
+            <div class="actions">
+              <a class="btn small ghost" href="{{ url_for('admin_form', oid=o.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('admin_delete', oid=o.id) }}" data-confirm="Delete this opportunity and its saved entries?">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit" class="btn small danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="4" class="muted" style="text-align:center;padding:1.5rem">No opportunities yet.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endblock %}

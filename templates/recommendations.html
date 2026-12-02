@@ -1,9 +1,32 @@
-{% extends "base.html" %}{% from "_macros.html" import card %}{% block title %}For you{% endblock %}
+{% extends "base.html" %}
+{% from "_macros.html" import card %}
+{% block title %}For you{% endblock %}
 {% block content %}
-<h1>Recommended for you</h1>
-<div class="explain">
-  <div><span class="rel">≈ Text relevance</span> uses scikit-learn TF-IDF and cosine similarity to compare the words in your profile with each description. It only finds similar wording.</div>
-  <div><span class="badge e-eligible">✔ Eligibility</span> is a separate rule-based check of the listed requirements (state, level, course, income). A high relevance score does not mean you qualify.</div>
+<div class="page-head">
+  <h1>Recommended for you</h1>
+  <p>Opportunities ranked by how closely their descriptions match your saved profile and interests.</p>
 </div>
-<div class="grid">{% for o in opps %}{{ card(o, elig.get(o.id), scores[o.id]) }}{% else %}<p class="muted">No similar opportunities yet. Try adding interests to your profile.</p>{% endfor %}</div>
+
+<div class="explain" role="note" aria-label="How recommendations and eligibility work">
+  <div class="explain-card is-rel">
+    <span class="rel">≈ Text relevance</span>
+    <p>Uses scikit-learn TF-IDF and cosine similarity to compare the words in your profile with each description. It only finds similar wording.</p>
+  </div>
+  <div class="explain-card is-elig">
+    <span class="badge e-eligible">✔ Eligibility</span>
+    <p>A separate rule-based check of the listed requirements (state, level, course, income). A high relevance score does not mean you qualify.</p>
+  </div>
+</div>
+
+<div class="grid">
+  {% for o in opps %}
+    {{ card(o, elig.get(o.id), scores[o.id]) }}
+  {% else %}
+    <div class="empty-state">
+      <p><strong>No similar opportunities yet.</strong></p>
+      <p class="note">Try adding more keywords or interests to your profile.</p>
+      <p style="margin-top:.85rem"><a class="btn ghost small" href="{{ url_for('profile') }}">Update profile</a></p>
+    </div>
+  {% endfor %}
+</div>
 {% endblock %}

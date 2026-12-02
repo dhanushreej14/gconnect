@@ -1,1 +1,12 @@
-{% extends "base.html" %}{% block content %}<section class="panel narrow"><h1>{{ e.code }} — {{ e.name }}</h1><p><a href="{{ url_for('index') }}">Back to home</a></p></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ e.code }} {{ e.name }}{% endblock %}
+{% block content %}
+<section class="panel narrow" style="text-align:center">
+  <span class="error-code">Error {{ e.code }}</span>
+  <h1>{{ e.name }}</h1>
+  <p class="note">We couldn't complete that request. You can return to the home page and continue browsing opportunities.</p>
+  <div class="actions" style="justify-content:center">
+    <a class="btn" href="{{ url_for('index') }}">Back to home</a>
+  </div>
+</section>
+{% endblock %}

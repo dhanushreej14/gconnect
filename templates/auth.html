@@ -1,12 +1,38 @@
 {% extends "base.html" %}
 {% block title %}{{ 'Sign up' if mode=='register' else 'Log in' }}{% endblock %}
 {% block content %}
-<section class="panel narrow"><h1>{{ 'Create your account' if mode=='register' else 'Welcome back' }}</h1>
-<form method="post" class="form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-  {% if mode=='register' %}<label>Full name<input name="name" required maxlength="100" autocomplete="name"></label>{% endif %}
-  <label>Email<input type="email" name="email" required autocomplete="email"></label>
-  <label>Password{% if mode=='register' %} (min 8 characters){% endif %}<input type="password" name="password" required minlength="{{ 8 if mode=='register' else 1 }}" autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}"></label>
-  <button class="btn">{{ 'Sign up' if mode=='register' else 'Log in' }}</button>
-</form>
-<p class="muted">{% if mode=='register' %}Already registered? <a href="{{ url_for('login') }}">Log in</a>{% else %}New here? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p></section>
+<section class="panel narrow">
+  <h1>{{ 'Create your account' if mode=='register' else 'Welcome back' }}</h1>
+  <p class="note" style="margin-bottom:1.15rem">
+    {% if mode=='register' %}
+      Sign up to check your eligibility and track opportunities in one place.
+    {% else %}
+      Log in to view your recommendations, eligibility checks, and saved list.
+    {% endif %}
+  </p>
+
+  <form method="post" class="form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% if mode=='register' %}
+      <label>Full name
+        <input name="name" required maxlength="100" autocomplete="name" placeholder="Enter your full name">
+      </label>
+    {% endif %}
+    <label>Email
+      <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+    </label>
+    <label>Password{% if mode=='register' %} <small>(minimum 8 characters)</small>{% endif %}
+      <input type="password" name="password" required minlength="{{ 8 if mode=='register' else 1 }}" autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}" placeholder="{{ 'At least 8 characters' if mode=='register' else 'Enter your password' }}">
+    </label>
+    <button type="submit" class="btn">{{ 'Sign up' if mode=='register' else 'Log in' }}</button>
+  </form>
+
+  <p class="auth-foot">
+    {% if mode=='register' %}
+      Already registered? <a href="{{ url_for('login') }}">Log in</a>
+    {% else %}
+      New here? <a href="{{ url_for('register') }}">Create an account</a>
+    {% endif %}
+  </p>
+</section>
 {% endblock %}

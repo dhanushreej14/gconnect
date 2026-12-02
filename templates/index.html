@@ -1,12 +1,81 @@
-{% extends "base.html" %}{% from "_macros.html" import card %}
+{% extends "base.html" %}
+{% from "_macros.html" import card %}
+{% block title %}Explore{% endblock %}
 {% block content %}
-<section class="hero"><h1>Find government exams, scholarships and schemes</h1>
-<p>Browse opportunities with deadlines and official links. {% if not g.user %}<a href="{{ url_for('register') }}">Create a profile</a> to check eligibility.{% elif not has_profile %}<a href="{{ url_for('profile') }}">Complete your profile</a> to see eligibility.{% endif %}</p></section>
-<form class="filters" method="get">
-  <input type="search" name="q" id="search" placeholder="Search title, organisation or keyword" value="{{ request.args.get('q','') }}" aria-label="Search">
-  <select name="type" aria-label="Type"><option value="">All types</option>{% for t in TYPES %}<option {{ 'selected' if request.args.get('type')==t }}>{{ t }}</option>{% endfor %}</select>
-  <label class="check"><input type="checkbox" name="hide_closed" value="1" {{ 'checked' if request.args.get('hide_closed') }}> Hide closed</label>
-  <button class="btn">Search</button>
-</form>
-<div class="grid" id="results">{% for o in opps %}{{ card(o, elig.get(o.id)) }}{% else %}<p class="muted">No opportunities match your search.</p>{% endfor %}</div>
+<section class="hero">
+  <span class="hero-kicker">India · Public Opportunities</span>
+  <h1>Find government exams, scholarships and schemes</h1>
+  <p>Browse opportunities with deadlines and official links.
+    {% if not g.user %}
+      Create a free profile to check eligibility and see tailored matches.
+    {% elif not has_profile %}
+      Complete your student profile to check eligibility and unlock recommendations.
+    {% else %}
+      Your eligibility checks are shown directly on each listing below.
+    {% endif %}
+  </p>
+  <div class="hero-cta">
+    {% if not g.user %}
+      <a class="btn" href="{{ url_for('register') }}">Create a profile</a>
+      <a class="btn ghost" href="{{ url_for('login') }}">Log in</a>
+    {% elif not has_profile %}
+      <a class="btn" href="{{ url_for('profile') }}">Complete your profile</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('recommendations') }}">View recommendations</a>
+      <a class="btn ghost" href="{{ url_for('profile') }}">Update profile</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="filter-bar" aria-label="Filter opportunities">
+  <form class="filters" method="get">
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </span>
+      <input type="search" name="q" id="search" placeholder="Search title, organisation or keyword" value="{{ request.args.get('q','') }}" aria-label="Search opportunities">
+    </div>
+    <select name="type" aria-label="Filter by type">
+      <option value="">All types</option>
+      {% for t in TYPES %}
+        <option value="{{ t }}" {{ 'selected' if request.args.get('type')==t }}>{{ t }}</option>
+      {% endfor %}
+    </select>
+    <label class="check">
+      <input type="checkbox" name="hide_closed" value="1" {{ 'checked' if request.args.get('hide_closed') }}>
+      <span>Hide closed</span>
+    </label>
+    <button type="submit" class="btn">Search</button>
+    {% if request.args.get('q') or request.args.get('type') or request.args.get('hide_closed') %}
+      <a class="btn ghost" href="{{ url_for('index') }}">Reset</a>
+    {% endif %}
+  </form>
+</section>
+
+<div class="results-meta">
+  <span id="results-count">{{ opps|length }} {{ 'opportunity' if opps|length == 1 else 'opportunities' }}</span>
+  {% if request.args.get('type') or request.args.get('hide_closed') %}
+    <span>
+      Active filters:
+      {% if request.args.get('type') %}<strong>{{ request.args.get('type') }}</strong>{% endif %}
+      {% if request.args.get('hide_closed') %}<strong>Open deadlines only</strong>{% endif %}
+    </span>
+  {% endif %}
+</div>
+
+<div class="grid" id="results">
+  {% for o in opps %}
+    {{ card(o, elig.get(o.id)) }}
+  {% else %}
+    <div class="empty-state">
+      <p><strong>No opportunities match your search.</strong></p>
+      <p class="note">Try clearing your filters or searching with broader keywords.</p>
+      <p style="margin-top:.85rem"><a class="btn ghost small" href="{{ url_for('index') }}">Show all opportunities</a></p>
+    </div>
+  {% endfor %}
+  <div class="empty-state" id="live-empty" hidden>
+    <p><strong>No visible opportunities match that keyword.</strong></p>
+    <p class="note">Press Search to query all opportunities, or clear the search box.</p>
+  </div>
+</div>
 {% endblock %}
